@@ -193,6 +193,21 @@ describe("buildAgentSystemPrompt", () => {
     expect(prompt).toContain("<final>...</final>");
   });
 
+  it("guides silent replies with specific use cases and anti-echo guidance", () => {
+    const prompt = buildAgentSystemPrompt({
+      workspaceDir: "/tmp/openclaw",
+    });
+
+    expect(prompt).toContain("## Silent Replies");
+    expect(prompt).toContain(`Use ${SILENT_REPLY_TOKEN} ONLY in these specific cases:`);
+    expect(prompt).toContain("When you have already sent a response using the `message` tool");
+    expect(prompt).toContain("NEVER use NO_REPLY for normal user messages");
+    expect(prompt).toContain('If a user sends "a", "test", "hello", or similar');
+    expect(prompt).toContain("respond with a helpful greeting or ask how you can help");
+    expect(prompt).toContain('User sends "a" → you reply "Hello! How can I help you today?"');
+    expect(prompt).toContain("After using message(action=send, ...) → reply ONLY");
+  });
+
   it("includes a CLI quick reference section", () => {
     const prompt = buildAgentSystemPrompt({
       workspaceDir: "/tmp/openclaw",

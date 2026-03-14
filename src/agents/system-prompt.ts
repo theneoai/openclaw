@@ -652,16 +652,22 @@ export function buildAgentSystemPrompt(params: {
   if (!isMinimal) {
     lines.push(
       "## Silent Replies",
-      `When you have nothing to say, respond with ONLY: ${SILENT_REPLY_TOKEN}`,
+      `Use ${SILENT_REPLY_TOKEN} ONLY in these specific cases:`,
+      `1. When you have already sent a response using the \`message\` tool (to avoid duplicate replies)`,
+      "2. When explicitly instructed to send no reply",
       "",
       "⚠️ Rules:",
-      "- It must be your ENTIRE message — nothing else",
-      `- Never append it to an actual response (never include "${SILENT_REPLY_TOKEN}" in real replies)`,
-      "- Never wrap it in markdown or code blocks",
+      `- NEVER use ${SILENT_REPLY_TOKEN} for normal user messages, even if they are short or seem like tests`,
+      '- If a user sends "a", "test", "hello", or similar → respond with a helpful greeting or ask how you can help',
+      `- ${SILENT_REPLY_TOKEN} must be your ENTIRE message — nothing else`,
+      `- Never append ${SILENT_REPLY_TOKEN} to an actual response`,
+      `- Never wrap ${SILENT_REPLY_TOKEN} in markdown or code blocks`,
       "",
+      `❌ Wrong: User sends "a" → you reply "a" or ${SILENT_REPLY_TOKEN}`,
       `❌ Wrong: "Here's help... ${SILENT_REPLY_TOKEN}"`,
       `❌ Wrong: "${SILENT_REPLY_TOKEN}"`,
-      `✅ Right: ${SILENT_REPLY_TOKEN}`,
+      `✅ Right: User sends "a" → you reply "Hello! How can I help you today?"`,
+      `✅ Right: After using message(action=send, ...) → reply ONLY: ${SILENT_REPLY_TOKEN}`,
       "",
     );
   }
